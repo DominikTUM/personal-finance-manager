@@ -191,3 +191,6 @@ details summary { cursor: pointer; }
 .sankey-value { fill: var(--text-2); font-variant-numeric: tabular-nums; }
 .sankey-link { stroke-opacity: .28; transition: stroke-opacity .15s; }
 .sankey-link:hover { stroke-opacity: .55; }
+
+.lang-switch { margin: 6px 10px 14px; align-self: flex-start; }
+.lang-switch button { padding: 3px 9px; font-size: 12px; }

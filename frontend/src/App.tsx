@@ -3,6 +3,7 @@ import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { get } from "./api";
 import TimeTravelBar from "./components/TimeTravelBar";
 import { fmtDateTime } from "./format";
+import { Lang, locale, setLang, t, useLang } from "./i18n";
 import AssetDetail from "./pages/AssetDetail";
 import Budget from "./pages/Budget";
 import Changes from "./pages/Changes";
@@ -28,6 +29,17 @@ const NAV = [
   ["/kurse", "Kurse"],
 ] as const;
 
+function LangSwitch() {
+  const lang = useLang();
+  return (
+    <div className="seg lang-switch" role="group" aria-label="Language">
+      {(["de", "en"] as Lang[]).map((l) => (
+        <button key={l} className={lang === l ? "on" : ""} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+}
+
 function Logo() {
   return (
     <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
@@ -38,23 +50,25 @@ function Logo() {
 }
 
 export default function App() {
+  const lang = useLang();
   const loc = useLocation();
   const meta = useQuery({ queryKey: ["meta"], queryFn: () => get("/meta"), refetchInterval: 120_000 });
   const job = meta.data?.last_price_job;
   const search = loc.search;
   const links = NAV.map(([to, label]) => (
-    <NavLink key={to} to={to + search} end={to === "/"}>{label}</NavLink>
+    <NavLink key={to} to={to + search} end={to === "/"}>{t(label)}</NavLink>
   ));
   return (
-    <div className="app">
+    <div className="app" key={lang}>
       <aside className="sidebar">
-        <div className="brand"><Logo /> Finanzen</div>
+        <div className="brand"><Logo /> {t("Finanzen")}</div>
         <nav className="nav">{links}</nav>
         <div className="foot">
-          {job ? <>Kurse: {fmtDateTime(job.finished_at || job.started_at)}{job.ok === false ? " (mit Fehlern)" : ""}</> : "Noch keine Kurse"}
+          {job ? <>{t("Kurse")}: {fmtDateTime(job.finished_at || job.started_at)}{job.ok === false ? ` (${t("mit Fehlern")})` : ""}</> : t("Noch keine Kurse")}
           <br />
-          {meta.data && <>{meta.data.counts.observations.toLocaleString("de-DE")} Einträge · {meta.data.counts.batches} Änderungen</>}
+          {meta.data && <>{meta.data.counts.observations.toLocaleString(locale())} {t("Einträge")} · {meta.data.counts.batches} {t("Änderungen")}</>}
         </div>
+        <LangSwitch />
       </aside>
       <div className="main">
         <nav className="mobile-nav">{links}</nav>
