@@ -61,6 +61,12 @@ docker compose exec -T db pg_restore -U finanzen -d finanzen --clean --if-exists
 | `backend/app/main.py` | FastAPI-Endpunkte + Scheduler |
 | `frontend/src` | React-Oberfläche |
 
+## Unterstützen
+
+[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=TNSYA2FQA3RP8)
+
+Finanzen ist Open Source und kostenlos nutzbar. Wenn dir die App hilft, den Überblick über dein Geld zu behalten, freue ich mich über eine Spende. Sie finanziert die Weiterentwicklung (neue Funktionen, Fehlerbehebungen, Dokumentation).
+
 ## Dokumentation
 
 * [Benutzerhandbuch (Deutsch)](docs/guide.de.md) · [User guide (English)](docs/guide.en.md)
