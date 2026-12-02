@@ -1,26 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { get, Holding, send } from "../api";
-import { CATEGORY_LABELS, CATEGORY_ORDER, CURRENCIES, daysBetween, fmtDate, fmtEur, fmtMoney, fmtSigned, isoToday } from "../format";
+import { CATEGORY_LABELS, CATEGORY_ORDER, CURRENCIES, daysBetween, fmtDate, fmtEur, fmtMoney, fmtSigned, isoToday, numText, parseAmount, parseNum } from "../format";
+import { t } from "../i18n";
 import { PriceSource } from "./Holdings";
 
 type Edit = { quantity?: string; value?: string; unit_price?: string };
 type Change = { h: Holding; item: { asset_id: number; quantity?: number; unit_price?: number; value?: number; currency?: string }; delta: number };
 
-/** accepts "1.234,56" (German) as well as "1234.56" */
+/** typed number in the notation of the current language (see parseNum) */
 const parse = (s: string | undefined) => {
   if (s === undefined || s.trim() === "") return undefined;
-  const t = s.trim().replace(/\s|€|Rp/g, "");
-  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+  const n = parseNum(s);
   return Number.isFinite(n) ? n : undefined;
 };
 /** IDR has no decimals: dots and commas are thousands separators */
 const parseIdr = (s: string | undefined) => {
   if (s === undefined || s.trim() === "") return undefined;
-  const n = Number(s.replace(/[\s.,]|Rp/g, ""));
+  const n = parseAmount(s, "IDR");
   return Number.isFinite(n) ? n : undefined;
 };
-const show = (n: number | null | undefined) => (n === null || n === undefined ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: 8, useGrouping: false }));
+const show = (n: number | null | undefined) => (n === null || n === undefined ? "" : numText(n, 8));
 
 export default function CheckIn() {
   const qc = useQueryClient();
@@ -65,7 +65,7 @@ export default function CheckIn() {
   const save = useMutation({
     mutationFn: () => send("POST", "/checkin", { valid_date: date, note: note || undefined, items: changed.map((c) => c.item) }),
     onSuccess: (r: { written: number }) => {
-      setMsg(`${r.written} Werte gespeichert`); setEdits({}); setNote("");
+      setMsg(t("{n} Werte gespeichert", { n: r.written })); setEdits({}); setNote("");
       qc.invalidateQueries(); setTimeout(() => setMsg(null), 3000);
     },
   });
@@ -78,30 +78,30 @@ export default function CheckIn() {
       <div className="page-head">
         <div>
           <h1>Check-in</h1>
-          <p>Aktuelle Stände eintragen. Nur geänderte Werte werden gespeichert – mit Datum und Zeitstempel.</p>
+          <p>{t("Aktuelle Stände eintragen. Nur geänderte Werte werden gespeichert – mit Datum und Zeitstempel.")}</p>
         </div>
-        <button onClick={() => setAdding(!adding)}>+ Neue Position</button>
+        <button onClick={() => setAdding(!adding)}>{t("+ Neue Position")}</button>
       </div>
       {adding && <NewAsset date={date} onDone={() => { setAdding(false); qc.invalidateQueries(); }} />}
 
       <div className="card" style={{ marginBottom: 16, position: "sticky", top: 62, zIndex: 5 }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div className="row">
-            <label className="field">Stichtag<input type="date" value={date} max={isoToday()} onChange={(e) => setDate(e.target.value)} /></label>
-            <label className="field" style={{ minWidth: 260 }}>Notiz<input value={note} placeholder="z. B. Monatsabschluss November" onChange={(e) => setNote(e.target.value)} /></label>
-            <label className="check" style={{ marginTop: 16 }}><input type="checkbox" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} /> Kurse manuell überschreiben</label>
-            <label className="check" style={{ marginTop: 16 }}><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Leere Konten zeigen</label>
+            <label className="field">{t("Stichtag")}<input type="date" value={date} max={isoToday()} onChange={(e) => setDate(e.target.value)} /></label>
+            <label className="field" style={{ minWidth: 260 }}>{t("Notiz")}<input value={note} placeholder={t("z. B. Monatsabschluss November")} onChange={(e) => setNote(e.target.value)} /></label>
+            <label className="check" style={{ marginTop: 16 }}><input type="checkbox" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} /> {t("Kurse manuell überschreiben")}</label>
+            <label className="check" style={{ marginTop: 16 }}><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> {t("Leere Konten zeigen")}</label>
           </div>
           <div className="row">
-            <span className="muted">{changed.length} Änderungen · Net Worth <strong className={totalDelta >= 0 ? "pos" : "neg"}>{fmtSigned(totalDelta)}</strong></span>
-            <button className="primary" disabled={!changed.length || save.isPending} onClick={() => save.mutate()}>Speichern</button>
+            <span className="muted">{t("{n} Änderungen", { n: changed.length })} · {t("Net Worth")} <strong className={totalDelta >= 0 ? "pos" : "neg"}>{fmtSigned(totalDelta)}</strong></span>
+            <button className="primary" disabled={!changed.length || save.isPending} onClick={() => save.mutate()}>{t("Speichern")}</button>
           </div>
         </div>
       </div>
 
       <div className="card table-wrap" style={{ padding: 0 }}>
         <table>
-          <thead><tr><th>Position</th><th>Zuletzt</th><th className="num">Aktuell</th><th className="num">Neu</th>{showPrice && <th className="num">Kurs</th>}<th className="num">Δ</th></tr></thead>
+          <thead><tr><th>{t("Position")}</th><th>{t("Zuletzt")}</th><th className="num">{t("Aktuell")}</th><th className="num">{t("Neu")}</th>{showPrice && <th className="num">{t("Kurs")}</th>}<th className="num">Δ</th></tr></thead>
           <tbody>
             {groups.map((g) => [
               <tr className="group" key={g.c}><td colSpan={showPrice ? 6 : 5}>{CATEGORY_LABELS[g.c]}</td></tr>,
@@ -118,19 +118,19 @@ export default function CheckIn() {
                     <td className="num">
                       {h.instrument_id ? (
                         <input className={"num-in" + (c ? " changed" : "")} inputMode="decimal" placeholder={show(h.quantity)}
-                          value={e.quantity ?? ""} onChange={(ev) => set(h.asset_id, { quantity: ev.target.value })} aria-label={`Menge ${h.name}`} />
+                          value={e.quantity ?? ""} onChange={(ev) => set(h.asset_id, { quantity: ev.target.value })} aria-label={t("Menge {name}", { name: h.name })} />
                       ) : (
                         <span style={{ whiteSpace: "nowrap" }}>
                           <input className={"num-in" + (c ? " changed" : "")} inputMode="decimal"
                             placeholder={h.currency !== "EUR" ? (native(h) === null ? "" : String(Math.round(native(h)!))) : show(h.value)}
-                            value={e.value ?? ""} onChange={(ev) => set(h.asset_id, { value: ev.target.value })} aria-label={`Wert ${h.name}`} />
+                            value={e.value ?? ""} onChange={(ev) => set(h.asset_id, { value: ev.target.value })} aria-label={t("Wert {name}", { name: h.name })} />
                           {h.currency !== "EUR" && <span className="small muted"> {h.currency}</span>}
                         </span>
                       )}
                     </td>
                     {showPrice && <td className="num">{h.instrument_id && (
                       <input className="num-in" inputMode="decimal" placeholder={show(h.price)} value={e.unit_price ?? ""}
-                        onChange={(ev) => set(h.asset_id, { unit_price: ev.target.value })} aria-label={`Kurs ${h.name}`} />)}</td>}
+                        onChange={(ev) => set(h.asset_id, { unit_price: ev.target.value })} aria-label={t("Kurs {name}", { name: h.name })} />)}</td>}
                     <td className={"num " + (c ? (c.delta >= 0 ? "pos" : "neg") : "muted")}>{c ? fmtSigned(c.delta) : ""}</td>
                   </tr>
                 );
@@ -164,25 +164,25 @@ function NewAsset({ date, onDone }: { date: string; onDone: () => void }) {
   );
   return (
     <div className="card" style={{ marginBottom: 16 }}>
-      <h2>Neue Position</h2>
+      <h2>{t("Neue Position")}</h2>
       <div className="row">
-        {inp("name", "Name")}
-        <label className="field">Kategorie
+        {inp("name", t("Name"))}
+        <label className="field">{t("Kategorie")}
           <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
             {Object.entries(CATEGORY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
-        {inp("institution", "Bank/Depot")}
-        {isInst ? <>{inp("quantity", "Menge")}{inp("unit_price", "Kurs €")}{inp("symbol", "Yahoo-Symbol", "z. B. VWCE.DE")}</> : <>{inp("value", `Wert ${(f.currency ?? "EUR") === "EUR" ? "€" : f.currency}`, f.category === "liability" ? "negativ, z. B. -500" : "")}
-          <label className="field">Währung
+        {inp("institution", t("Bank/Depot"))}
+        {isInst ? <>{inp("quantity", t("Menge"))}{inp("unit_price", t("Kurs €"))}{inp("symbol", t("Yahoo-Symbol"), t("z. B. VWCE.DE"))}</> : <>{inp("value", t("Wert {cur}", { cur: (f.currency ?? "EUR") === "EUR" ? "€" : f.currency }), f.category === "liability" ? t("negativ, z. B. -500") : "")}
+          <label className="field">{t("Währung")}
             <select value={f.currency ?? "EUR"} onChange={(e) => setF({ ...f, currency: e.target.value })}>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label></>}
       </div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="primary" disabled={!f.name || create.isPending} onClick={() => create.mutate()}>Anlegen</button>
-        <span className="small muted">Erfasst zum {fmtDate(date)}. Mit Symbol werden Kurse automatisch täglich geladen.</span>
+        <button className="primary" disabled={!f.name || create.isPending} onClick={() => create.mutate()}>{t("Anlegen")}</button>
+        <span className="small muted">{t("Erfasst zum {date}. Mit Symbol werden Kurse automatisch täglich geladen.", { date: fmtDate(date) })}</span>
       </div>
     </div>
   );

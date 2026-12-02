@@ -1,7 +1,8 @@
 import {
   Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { fmtCompact, fmtDate, fmtEur, fmtSigned } from "../format";
+import { fmtCompact, fmtDate, fmtEur, fmtPct, fmtSigned } from "../format";
+import { locale, t } from "../i18n";
 
 export interface Series {
   key: string;
@@ -18,7 +19,7 @@ const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 function tickDate(t: number, spanDays: number) {
   const d = new Date(t);
   if (spanDays > 1100) return String(d.getFullYear());
-  return d.toLocaleDateString("de-DE", { month: "short", year: "2-digit" });
+  return d.toLocaleDateString(locale(), { month: "short", year: "2-digit" });
 }
 
 function ChartTooltip({ active, payload, label, series }: any) {  // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -62,7 +63,7 @@ export function TimeChart({
   xKey?: string;
 }) {
   const rows = data.map((d) => ({ ...d, _t: typeof d[xKey] === "number" ? d[xKey] : ts(d[xKey]) }));
-  if (!rows.length) return <div className="empty">Keine Daten</div>;
+  if (!rows.length) return <div className="empty">{t("Keine Daten")}</div>;
   const t0 = rows[0]._t, t1 = rows[rows.length - 1]._t;
   const spanDays = (t1 - t0) / 86400000;
   // explicit ticks on month / year boundaries -> no duplicate labels
@@ -104,7 +105,7 @@ export function TimeChart({
           />
           {gaps.filter((g) => ts(g.to) > t0 && ts(g.from) < t1).map((g) => (
             <ReferenceArea key={g.from} x1={Math.max(ts(g.from), t0)} x2={Math.min(ts(g.to), t1)} fill="var(--gap)" stroke="none" ifOverflow="hidden"
-              label={{ value: "keine Snapshots", position: "insideTop", fill: "var(--text-3)", fontSize: 11 }} />
+              label={{ value: t("keine Snapshots"), position: "insideTop", fill: "var(--text-3)", fontSize: 11 }} />
           ))}
           {marker && ts(marker) >= t0 && ts(marker) <= t1 && (
             <ReferenceLine x={ts(marker)} stroke="var(--accent)" strokeWidth={1.5} />
@@ -130,12 +131,12 @@ function FanTooltip({ active, payload }: any) {  // eslint-disable-line @typescr
   return (
     <div className="tt">
       <div className="tt-date">{r.label}</div>
-      {r.actual !== undefined && <div className="tt-row"><span>Ist</span><strong>{fmtEur(r.actual)}</strong></div>}
+      {r.actual !== undefined && <div className="tt-row"><span>{t("Ist")}</span><strong>{fmtEur(r.actual)}</strong></div>}
       {r.p50 !== undefined && <>
-        <div className="tt-row"><span className="row" style={{ gap: 6 }}><i className="key" style={{ background: "var(--series-1)" }} />Median</span><strong>{fmtEur(r.p50)}</strong></div>
-        <div className="tt-row"><span>50 % zwischen</span><strong>{fmtCompact(r.p25)} – {fmtCompact(r.p75)}</strong></div>
-        <div className="tt-row"><span>80 % zwischen</span><strong>{fmtCompact(r.p10)} – {fmtCompact(r.p90)}</strong></div>
-        {r.target !== undefined && <div className="tt-row"><span className="row" style={{ gap: 6 }}><i className="key" style={{ background: "var(--series-3)" }} />FI-Ziel</span><strong>{fmtEur(r.target)}</strong></div>}
+        <div className="tt-row"><span className="row" style={{ gap: 6 }}><i className="key" style={{ background: "var(--series-1)" }} />{t("Median")}</span><strong>{fmtEur(r.p50)}</strong></div>
+        <div className="tt-row"><span>{t("50 % zwischen")}</span><strong>{fmtCompact(r.p25)} – {fmtCompact(r.p75)}</strong></div>
+        <div className="tt-row"><span>{t("80 % zwischen")}</span><strong>{fmtCompact(r.p10)} – {fmtCompact(r.p90)}</strong></div>
+        {r.target !== undefined && <div className="tt-row"><span className="row" style={{ gap: 6 }}><i className="key" style={{ background: "var(--series-3)" }} />{t("FI-Ziel")}</span><strong>{fmtEur(r.target)}</strong></div>}
       </>}
     </div>
   );
@@ -150,12 +151,12 @@ export function FanChart({ rows, history, height = 340, markerYear, events = [],
   const data = [
     ...history.map((h) => ({ _t: ts(h.date), actual: h.value, label: fmtDate(h.date) })),
     ...rows.map((r, i) => ({
-      _t: i === 0 ? Date.now() : ts(`${r.year}-12-31`), label: `${r.year} · Alter ${Math.floor(r.age)}`,
+      _t: i === 0 ? Date.now() : ts(`${r.year}-12-31`), label: t("{year} · Alter {age}", { year: r.year, age: Math.floor(r.age) }),
       b80: [r.p10, r.p90], b50: [r.p25, r.p75], p10: r.p10, p25: r.p25, p50: r.p50, p75: r.p75, p90: r.p90, target: r.target,
       actual: i === 0 && history.length ? history[history.length - 1].value : undefined,
     })),
   ].sort((a, b) => a._t - b._t);
-  if (!data.length) return <div className="empty">Keine Daten</div>;
+  if (!data.length) return <div className="empty">{t("Keine Daten")}</div>;
   const t0 = data[0]._t, t1 = data[data.length - 1]._t;
   const ticks: number[] = [];
   const step = (t1 - t0) / 3.156e10 > 40 ? 10 : 5;
@@ -171,7 +172,7 @@ export function FanChart({ rows, history, height = 340, markerYear, events = [],
           <YAxis tickFormatter={(v) => fmtCompact(v)} width={56} stroke="transparent" tick={{ fill: "var(--text-2)", fontSize: 12 }} tickLine={false}
             domain={yMax ? [0, yMax] : [0, "auto"]} allowDataOverflow={!!yMax} />
           {markerYear && <ReferenceLine x={ts(`${markerYear}-06-30`)} stroke="var(--axis)" strokeWidth={1}
-            label={{ value: "Rente", position: "insideTopRight", fill: "var(--text-3)", fontSize: 11 }} />}
+            label={{ value: t("Rente"), position: "insideTopRight", fill: "var(--text-3)", fontSize: 11 }} />}
           {events.filter((e) => ts(e.date) >= t0 && ts(e.date) <= t1).map((e, i) => (
             <ReferenceLine key={e.name + e.date + i} x={ts(e.date)} stroke={e.amount >= 0 ? "var(--pos)" : "var(--neg)"} strokeWidth={1} strokeOpacity={0.6}
               label={{ value: e.name, position: "insideTopLeft", fill: "var(--text-2)", fontSize: 11, angle: -90, dx: 12, dy: 60 }} />
@@ -197,7 +198,7 @@ export function AgeBandChart({ rows, prefix, height = 280, markers = [], refY, r
     age: r.age, b80: [r[prefix + "10"], r[prefix + "90"]], b50: [r[prefix + "25"], r[prefix + "75"]],
     lo: r[prefix + "10"], q1: r[prefix + "25"], mid: r[prefix + "50"], q3: r[prefix + "75"], hi: r[prefix + "90"], alive: r.p_alive,
   }));
-  if (!data.length) return <div className="empty">Keine Daten</div>;
+  if (!data.length) return <div className="empty">{t("Keine Daten")}</div>;
   // the best paths explode late in life - cap the axis so the bad paths stay readable
   const yMax = Math.max(...data.map((r) => r.q3 ?? 0), refY ?? 0) * 1.35 || 1;
   return (
@@ -217,11 +218,11 @@ export function AgeBandChart({ rows, prefix, height = 280, markers = [], refY, r
             const r = payload[0].payload;
             return (
               <div className="tt">
-                <div className="tt-date">Alter {Math.round(r.age)}</div>
-                <div className="tt-row"><span>Median</span><strong>{fmtEur(r.mid)}</strong></div>
-                <div className="tt-row"><span>50 % zwischen</span><strong>{fmtCompact(r.q1)} – {fmtCompact(r.q3)}</strong></div>
-                <div className="tt-row"><span>80 % zwischen</span><strong>{fmtCompact(r.lo)} – {fmtCompact(r.hi)}</strong></div>
-                <div className="tt-row"><span>Geld reicht noch</span><strong>{Math.round(r.alive * 100)} %</strong></div>
+                <div className="tt-date">{t("Alter {age}", { age: Math.round(r.age) })}</div>
+                <div className="tt-row"><span>{t("Median")}</span><strong>{fmtEur(r.mid)}</strong></div>
+                <div className="tt-row"><span>{t("50 % zwischen")}</span><strong>{fmtCompact(r.q1)} – {fmtCompact(r.q3)}</strong></div>
+                <div className="tt-row"><span>{t("80 % zwischen")}</span><strong>{fmtCompact(r.lo)} – {fmtCompact(r.hi)}</strong></div>
+                <div className="tt-row"><span>{t("Geld reicht noch")}</span><strong>{fmtPct(Math.round(r.alive * 100) / 100)}</strong></div>
               </div>
             );
           }} />
@@ -241,7 +242,7 @@ export function RankedBars({ items, total }: { items: { label: string; value: nu
   return (
     <div className="bars">
       {items.map((i) => (
-        <div className="bar-row" key={i.label} title={`${i.label}: ${fmtEur(i.value)} (${sum ? ((i.value / sum) * 100).toFixed(1) : 0} %)`}>
+        <div className="bar-row" key={i.label} title={`${i.label}: ${fmtEur(i.value)} (${sum ? ((i.value / sum) * 100).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 0} %)`}>
           <span className="name">{i.label}</span>
           <div className="track"><div className="fill" style={{ width: `${(Math.abs(i.value) / max) * 100}%`, background: i.value < 0 ? "var(--neg)" : undefined }} /></div>
           <span className="num">{fmtEur(i.value)}<span className="muted small"> · {sum ? Math.round((i.value / sum) * 100) : 0}%</span></span>
@@ -281,7 +282,7 @@ export function Delta({ value, base }: { value: number; base?: number }) {
   const pct = base ? value / Math.abs(base) : null;
   return (
     <span className={value >= 0 ? "pos" : "neg"}>
-      {value >= 0 ? "▲" : "▼"} {fmtSigned(value)}{pct !== null && ` (${(pct * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %)`}
+      {value >= 0 ? "▲" : "▼"} {fmtSigned(value)}{pct !== null && ` (${(pct * 100).toLocaleString(locale(), { maximumFractionDigits: 1 })} %)`}
     </span>
   );
 }

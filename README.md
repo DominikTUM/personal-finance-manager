@@ -1,8 +1,10 @@
 # Finanzen
 
+**English** · [Deutsch](README.de.md)
+
 Self-hosted personal finance app: net worth, holdings, budget, expense tracking, retirement projection
 (Monte Carlo) and a safe-loan calculator for securities-backed credit. Runs in Docker, data stays in your own
-Postgres. **The user interface is in German.**
+Postgres. **The UI is available in English and German – switch with the DE/EN toggle in the sidebar (choice is remembered per browser).**
 
 > Not financial advice. All calculations are simplified models; check them before relying on them.
 
@@ -56,6 +58,10 @@ docker compose exec -T db pg_restore -U finanzen -d finanzen --clean --if-exists
 | `backend/app/credit.py` | max safe loan against a securities depot (page *Kredit*) |
 | `backend/app/main.py` | FastAPI endpoints + scheduler |
 | `frontend/src` | React UI |
+
+## Documentation
+
+* [User guide (English)](docs/guide.en.md) · [Benutzerhandbuch (Deutsch)](docs/guide.de.md)
 
 ## License
 
