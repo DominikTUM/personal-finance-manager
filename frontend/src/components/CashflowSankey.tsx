@@ -1,6 +1,7 @@
 import { ResponsiveContainer, Sankey } from "recharts";
 import { Json } from "../api";
 import { fmtEur } from "../format";
+import { t } from "../i18n";
 
 type Kind = "income" | "reserve" | "consumption" | "special" | "business" | "saving" | "rest";
 type Node = { name: string; kind: Kind; amount: number; left?: boolean };
@@ -19,7 +20,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 const MAX_CATS = 8;
 
-/** Sums the per-month category maps and lays them out as income → Einnahmen → kind → category. */
+/** Sums the per-month category maps and lays them out as income → hub → kind → category. */
 function build(months: Json[], kindOf: (name: string) => string | undefined) {
   const inc: Record<string, number> = {};
   const out: Record<string, number> = {};
@@ -43,25 +44,25 @@ function build(months: Json[], kindOf: (name: string) => string | undefined) {
   const totalOut = Object.values(byKind).flat().reduce((a, [, v]) => a + v, 0);
   if (totalIn + totalOut < 1) return null;
 
-  const hub = add({ name: "Einnahmen", kind: "income", amount: Math.max(totalIn, totalOut) });
-  for (const [name, v] of incomes) links.push({ source: add({ name, kind: "income", amount: v, left: true }), target: hub, value: v });
+  const hub = add({ name: t("Einnahmen"), kind: "income", amount: Math.max(totalIn, totalOut) });
+  for (const [name, v] of incomes) links.push({ source: add({ name: t(name), kind: "income", amount: v, left: true }), target: hub, value: v });
   if (totalOut > totalIn + 0.5)
-    links.push({ source: add({ name: "Aus Ersparnissen", kind: "reserve", amount: totalOut - totalIn, left: true }), target: hub, value: totalOut - totalIn });
+    links.push({ source: add({ name: t("Aus Ersparnissen"), kind: "reserve", amount: totalOut - totalIn, left: true }), target: hub, value: totalOut - totalIn });
 
   for (const k of ["consumption", "special", "business", "saving"] as const) {
     const cats = (byKind[k] ?? []).sort((a, b) => b[1] - a[1]);
     if (!cats.length) continue;
     const sum = cats.reduce((a, [, v]) => a + v, 0);
-    const kn = add({ name: KIND_LABEL[k], kind: k, amount: sum });
+    const kn = add({ name: t(KIND_LABEL[k]), kind: k, amount: sum });
     links.push({ source: hub, target: kn, value: sum });
     if (cats.length === 1) continue;
     const shown = cats.length > MAX_CATS + 1 ? cats.slice(0, MAX_CATS) : cats;
     const other = cats.slice(shown.length).reduce((a, [, v]) => a + v, 0);
-    for (const [name, v] of shown) links.push({ source: kn, target: add({ name, kind: k, amount: v }), value: v });
-    if (other > 0) links.push({ source: kn, target: add({ name: `Weitere (${cats.length - shown.length})`, kind: k, amount: other }), value: other });
+    for (const [name, v] of shown) links.push({ source: kn, target: add({ name: t(name), kind: k, amount: v }), value: v });
+    if (other > 0) links.push({ source: kn, target: add({ name: t("Weitere ({n})", { n: cats.length - shown.length }), kind: k, amount: other }), value: other });
   }
   if (totalIn > totalOut + 0.5)
-    links.push({ source: hub, target: add({ name: "Übrig", kind: "rest", amount: totalIn - totalOut }), value: totalIn - totalOut });
+    links.push({ source: hub, target: add({ name: t("Übrig"), kind: "rest", amount: totalIn - totalOut }), value: totalIn - totalOut });
 
   const rows = Math.max(incomes.length + 1, ...Object.values(byKind).map((c) => Math.min(c.length, MAX_CATS + 1)), 5);
   return { nodes, links, height: Math.max(300, rows * 30 + 40) };
@@ -102,7 +103,7 @@ function LinkShape({ sourceX, targetX, sourceY, targetY, sourceControlX, targetC
 
 export function CashflowSankey({ months, kindOf }: { months: Json[]; kindOf: (name: string) => string | undefined }) {
   const d = build(months, kindOf);
-  if (!d) return <div className="empty">Keine Buchungen im Zeitraum.</div>;
+  if (!d) return <div className="empty">{t("Keine Buchungen im Zeitraum.")}</div>;
   return (
     <ResponsiveContainer width="100%" height={d.height}>
       <Sankey data={{ nodes: d.nodes, links: d.links }} node={<NodeShape />} link={<LinkShape />}

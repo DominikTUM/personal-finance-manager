@@ -74,7 +74,7 @@ export default function Budget() {
     <>
       <div className="page-head">
         <div>
-          <h1>Budget</h1>
+          <h1>{t("Budget")}</h1>
           <p>{t("Monatlicher Plan · Szenarien speichern nur ihre Abweichungen vom Basisplan.")}</p>
         </div>
         <div className="row">
