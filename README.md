@@ -1,4 +1,4 @@
-# Finanzen
+# personal-finance-manager
 
 **English** · [Deutsch](README.de.md)
 
@@ -75,7 +75,7 @@ docker compose exec -T db pg_restore -U finanzen -d finanzen --clean --if-exists
 
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=TNSYA2FQA3RP8)
 
-Finanzen is free and open source. If it helps you keep track of your money, a donation is very welcome – it funds further development (new features, fixes, documentation).
+personal-finance-manager is free and open source. If it helps you keep track of your money, a donation is very welcome – it funds further development (new features, fixes, documentation).
 
 ## Screenshots
 

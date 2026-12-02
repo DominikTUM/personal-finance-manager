@@ -67,7 +67,7 @@ h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--text-2); t
 /* ---------- layout */
 .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 20px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px; }
-.brand { font-weight: 700; font-size: 16px; padding: 4px 10px 18px; display: flex; gap: 8px; align-items: center; }
+.brand { font-weight: 700; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; padding: 4px 10px 18px; display: flex; gap: 8px; align-items: center; }
 .brand svg { flex: none; }
 .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2); font-weight: 500; }
 .nav a:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }

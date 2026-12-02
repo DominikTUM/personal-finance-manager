@@ -102,9 +102,9 @@ export default function AssistantSettings() {
           <div style={{ marginTop: 12 }}>
             <p className="small">{t("Adresse:")} <code>{mcpUrl}</code></p>
             <p className="small">{t("Claude Code:")}</p>
-            <pre className="notice" style={{ overflowX: "auto" }}>{`claude mcp add --transport http finanzen ${mcpUrl}${auth}`}</pre>
+            <pre className="notice" style={{ overflowX: "auto" }}>{`claude mcp add --transport http personal-finance-manager ${mcpUrl}${auth}`}</pre>
             <p className="small">{t("Andere Clients (JSON):")}</p>
-            <pre className="notice" style={{ overflowX: "auto" }}>{JSON.stringify({ mcpServers: { finanzen: { type: "http", url: mcpUrl, ...(auth ? { headers: { Authorization: "Bearer <token>" } } : {}) } } }, null, 2)}</pre>
+            <pre className="notice" style={{ overflowX: "auto" }}>{JSON.stringify({ mcpServers: { "personal-finance-manager": { type: "http", url: mcpUrl, ...(auth ? { headers: { Authorization: "Bearer <token>" } } : {}) } } }, null, 2)}</pre>
             {!cfg.data?.mcp_token_set && <p className="small" style={{ color: "var(--bad-text)" }}>{t("Ohne Token kann jeder, der den Port erreicht, deine Daten lesen. Der Port ist standardmäßig nur lokal erreichbar – setze trotzdem einen Token.")}</p>}
           </div>
         )}

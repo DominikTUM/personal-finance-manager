@@ -1,5 +1,4 @@
 const en: Record<string, string> = {
-  "Finanzen": "Finance",
   "Übersicht": "Overview",
   "Vermögen": "Assets",
   "Check-in": "Check-in",

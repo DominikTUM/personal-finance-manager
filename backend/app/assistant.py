@@ -317,7 +317,7 @@ def _handle(msg: dict[str, Any]):
     if method == "initialize":
         return _rpc_ok(i, {"protocolVersion": params.get("protocolVersion") or PROTOCOL,
                            "capabilities": {"tools": {"listChanged": False}},
-                           "serverInfo": {"name": "finanzen", "version": "1.0"},
+                           "serverInfo": {"name": "personal-finance-manager", "version": "1.0"},
                            "instructions": "Read-only access to a personal finance ledger. Amounts are EUR."})
     if method == "ping":
         return _rpc_ok(i, {})

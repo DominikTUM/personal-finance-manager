@@ -25,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("app")
 TZ = ZoneInfo("Europe/Berlin")
 
-app = FastAPI(title="Finanzen")
+app = FastAPI(title="personal-finance-manager")
 scheduler = BackgroundScheduler(timezone=TZ)
 
 

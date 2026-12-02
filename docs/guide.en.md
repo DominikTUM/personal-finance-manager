@@ -122,7 +122,7 @@ Open **Assistant** and ask, e.g. *"How has my net worth developed over the last 
 ### Let an external AI client read your data (MCP)
 *Settings* → **2. MCP server** → enable it (off by default) and generate an access token. The app then serves an MCP endpoint at `http://localhost:8080/mcp` (streamable HTTP, JSON). For Claude Code:
 ```sh
-claude mcp add --transport http finanzen http://localhost:8080/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http personal-finance-manager http://localhost:8080/mcp --header "Authorization: Bearer <token>"
 ```
 Tools (all read-only): `net_worth_summary`, `holdings`, `net_worth_history`, `recent_changes`, `budget_plan`, `budget_scenarios`, `retirement_projection`, `withdrawal_check`, `safe_loan`.
 

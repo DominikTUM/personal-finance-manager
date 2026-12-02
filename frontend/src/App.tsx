@@ -65,7 +65,7 @@ export default function App() {
   return (
     <div className="app" key={lang}>
       <aside className="sidebar">
-        <div className="brand"><Logo /> {t("Finanzen")}</div>
+        <div className="brand"><Logo /> personal-finance-manager</div>
         <nav className="nav">{links}</nav>
         <div className="foot">
           {job ? <>{t("Kurse")}: {fmtDateTime(job.finished_at || job.started_at)}{job.ok === false ? ` (${t("mit Fehlern")})` : ""}</> : t("Noch keine Kurse")}

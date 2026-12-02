@@ -122,7 +122,7 @@ Unter **Assistent** fragen, z. B. *„Wie hat sich mein Vermögen im letzten Jah
 ### Externen KI-Client auf deine Daten lassen (MCP)
 *Einstellungen* → **2. MCP-Server** → aktivieren (standardmäßig aus) und ein Zugriffstoken erzeugen. Die App stellt dann einen MCP-Endpunkt unter `http://localhost:8080/mcp` bereit (Streamable HTTP, JSON). Für Claude Code:
 ```sh
-claude mcp add --transport http finanzen http://localhost:8080/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http personal-finance-manager http://localhost:8080/mcp --header "Authorization: Bearer <token>"
 ```
 Werkzeuge (alle nur lesend): `net_worth_summary`, `holdings`, `net_worth_history`, `recent_changes`, `budget_plan`, `budget_scenarios`, `retirement_projection`, `withdrawal_check`, `safe_loan`.
 
