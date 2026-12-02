@@ -6,6 +6,18 @@ Self-hosted personal finance app: net worth, holdings, budget, expense tracking,
 (Monte Carlo) and a safe-loan calculator for securities-backed credit. Runs in Docker, data stays in your own
 Postgres. **The UI is available in English and German – switch with the DE/EN toggle in the sidebar (choice is remembered per browser).**
 
+<p align="center"><img src="docs/img/en-overview.png" alt="Overview" width="900"></p>
+
+**Highlights**
+* 📈 Net worth over time, allocation and liquidity – on any past day (*time travel*)
+* 🧾 Append-only ledger with a full audit trail; nothing is ever overwritten
+* 🔁 Buy / sell tracking, monthly check-in, daily prices from Yahoo Finance
+* 🗓️ Budget with scenarios, expense tracking, Monte Carlo retirement projection and withdrawal planner
+* 🏦 Safe-loan calculator for securities-backed credit
+* 🤖 Chat with **your own LLM** about your data, and an **MCP server** for external AI clients (read-only)
+* 🌍 English and German UI
+
+
 > Not financial advice. All calculations are simplified models; check them before relying on them.
 
 ## Start / stop
@@ -64,6 +76,14 @@ docker compose exec -T db pg_restore -U finanzen -d finanzen --clean --if-exists
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=TNSYA2FQA3RP8)
 
 Finanzen is free and open source. If it helps you keep track of your money, a donation is very welcome – it funds further development (new features, fixes, documentation).
+
+## Screenshots
+
+<table>
+<tr><td width="50%"><img src="docs/img/en-assets.png" alt="Assets"><br><sub>Assets</sub></td><td width="50%"><img src="docs/img/en-projection.png" alt="Projection"><br><sub>Projection</sub></td></tr>
+<tr><td width="50%"><img src="docs/img/en-withdrawal.png" alt="Withdrawal"><br><sub>Withdrawal</sub></td><td width="50%"><img src="docs/img/en-credit.png" alt="Credit"><br><sub>Credit</sub></td></tr>
+<tr><td width="50%"><img src="docs/img/en-assistant.png" alt="Assistant (your own LLM)"><br><sub>Assistant (your own LLM)</sub></td><td width="50%"><img src="docs/img/en-settings.png" alt="Settings: LLM & MCP"><br><sub>Settings: LLM & MCP</sub></td></tr>
+</table>
 
 ## Documentation
 
