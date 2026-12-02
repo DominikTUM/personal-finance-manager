@@ -1,0 +1,50 @@
+name: finanzen
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finanzen
+      POSTGRES_USER: finanzen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finanzen}
+      TZ: Europe/Berlin
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finanzen -d finanzen"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://finanzen:${POSTGRES_PASSWORD:-finanzen}@db:5432/finanzen
+    ports:
+      - "127.0.0.1:8080:8000"   # only reachable from this computer
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: finanzen
+      PGPASSWORD: ${POSTGRES_PASSWORD:-finanzen}
+      PGDATABASE: finanzen
+      KEEP_DAYS: 60
+      TZ: Europe/Berlin
+    volumes:
+      - ./backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "while true; do sh /backup.sh; sleep 86400; done"]
+
+volumes:
+  pgdata:

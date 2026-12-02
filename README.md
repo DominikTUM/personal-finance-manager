@@ -1,0 +1,62 @@
+# Finanzen
+
+Self-hosted personal finance app: net worth, holdings, budget, expense tracking, retirement projection
+(Monte Carlo) and a safe-loan calculator for securities-backed credit. Runs in Docker, data stays in your own
+Postgres. **The user interface is in German.**
+
+> Not financial advice. All calculations are simplified models; check them before relying on them.
+
+## Start / stop
+
+```sh
+docker compose up -d --build     # start (Docker must be running)
+docker compose down              # stop – data stays in the "pgdata" volume
+```
+
+UI at **http://localhost:8080** (bound to 127.0.0.1, not reachable from other machines).
+Set `POSTGRES_PASSWORD` in a `.env` file to replace the default database password.
+
+## Concepts
+
+* **Nothing is overwritten.** Balances, holdings and budget values are append-only rows with two dates:
+  *valid date* (when it was true) and *recorded at* (when it was entered). Corrections and deletions are
+  new rows; the database rejects UPDATE/DELETE on these tables. Metadata changes (names, settings, symbols)
+  go to `audit_log` via triggers.
+* **Time travel.** The bar at the top picks the day to look at (`Stand`). `Wissensstand` additionally
+  hides everything recorded later – "what did my books say on that day".
+* **Buying and selling.** On a position's page, *Kauf / Verkauf* records a change of quantity. It appears in
+  the history with the quantity change and in the change log.
+* **Daily prices.** Every instrument with a Yahoo symbol gets its daily close at 22:15 (converted to EUR,
+  split-adjusted). Prices that disagree with your own recorded prices by >15 % are flagged on the *Kurse*
+  page and ignored until you fix or accept the symbol. Only the ticker symbol is sent.
+* **Scenarios** store only their differences to the base plan.
+
+## Monthly routine
+
+*Check-in* → enter changed balances / quantities → *Speichern*. Securities only need a new quantity
+when you bought or sold; prices come automatically.
+
+## Backups
+
+The `backup` service writes a `pg_dump` to `./backups` once a day (kept 60 days).
+
+```sh
+docker compose exec backup sh /backup.sh                        # backup now
+docker compose exec -T db pg_restore -U finanzen -d finanzen --clean --if-exists < backups/<file>.dump
+```
+
+## Code
+
+| Path | What |
+|---|---|
+| `backend/app/schema.sql` | tables, append-only and audit triggers |
+| `backend/app/ledger.py` | bitemporal valuation engine (net worth on any day, as known at any time) |
+| `backend/app/plan.py` | budget plan and scenario inheritance |
+| `backend/app/prices.py` | Yahoo price fetch, FX, split handling, plausibility check |
+| `backend/app/credit.py` | max safe loan against a securities depot (page *Kredit*) |
+| `backend/app/main.py` | FastAPI endpoints + scheduler |
+| `frontend/src` | React UI |
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,11 @@
+backups/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.env
+# personal data: never commit
+*.xlsx
+*.xls
+*.dump
+*.sql.gz
