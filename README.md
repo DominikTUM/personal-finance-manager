@@ -2,7 +2,7 @@
 
 Self-hosted personal finance app: net worth, holdings, budget, expense tracking, retirement projection
 (Monte Carlo) and a safe-loan calculator for securities-backed credit. Runs in Docker, data stays in your own
-Postgres. **The user interface is in German.**
+Postgres. **The UI is available in English and German – switch with the DE/EN toggle in the sidebar (choice is remembered per browser).**
 
 > Not financial advice. All calculations are simplified models; check them before relying on them.
 
