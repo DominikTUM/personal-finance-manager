@@ -4,6 +4,8 @@ import { get } from "./api";
 import TimeTravelBar from "./components/TimeTravelBar";
 import { fmtDateTime } from "./format";
 import { Lang, locale, setLang, t, useLang } from "./i18n";
+import Assistant from "./pages/Assistant";
+import AssistantSettings from "./pages/AssistantSettings";
 import AssetDetail from "./pages/AssetDetail";
 import Budget from "./pages/Budget";
 import Changes from "./pages/Changes";
@@ -27,6 +29,8 @@ const NAV = [
   ["/entnahme", "Entnahme"],
   ["/kredit", "Kredit"],
   ["/kurse", "Kurse"],
+  ["/assistent", "Assistent"],
+  ["/einstellungen", "Einstellungen"],
 ] as const;
 
 function LangSwitch() {
@@ -86,6 +90,8 @@ export default function App() {
             <Route path="/entnahme" element={<Withdrawal />} />
             <Route path="/kredit" element={<Credit />} />
             <Route path="/kurse" element={<Prices />} />
+            <Route path="/assistent" element={<Assistant />} />
+            <Route path="/einstellungen" element={<AssistantSettings />} />
           </Routes>
         </div>
       </div>

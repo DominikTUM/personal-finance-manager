@@ -30,6 +30,7 @@ change belongs to a *batch* (check-in, correction, trade, plan) and is listed un
 | **Withdrawal (Entnahme)** | "If I retire at age X: how much can I spend and how long does it last?" Fixed amount, guardrails or fixed percentage strategies. |
 | **Credit (Kredit)** | Maximum safe loan against a securities depot (Scalable Credit style), based on volatility, correlation and haircut assumptions, with crash tests. |
 | **Prices (Kurse)** | Daily Yahoo Finance prices, symbol mapping and the plausibility check. |
+| **Assistant / Settings** | Chat with your own LLM about your data; configure the model and the MCP server. |
 
 ## 3. Common tasks
 
@@ -53,6 +54,24 @@ trail; time travel to an earlier *Knowledge as of* shows the books as they were.
 ### Estimate a safe loan
 Credit: adjust confidence level, holding period and haircut assumptions. The result is a maximum loan that
 survives the modelled shock; compare it with the crash tests before borrowing anything.
+
+### Ask the assistant / connect your own LLM
+*Settings* → **1. Language model**: pick a preset (OpenAI, Anthropic, Ollama, LM Studio, OpenRouter) or enter any
+OpenAI-compatible base URL, a model name and, if needed, an API key (stored only in your database, never shown
+again, never part of the audit log). *Test connection* checks it. Then open **Assistant** and ask, e.g. "How has my
+net worth developed this year?". The model reads your data through read-only tools; it cannot change anything.
+Your questions and the retrieved figures are sent to the provider you configured – use a local model (Ollama,
+LM Studio) if that must not leave your machine. In Docker, use `host.docker.internal` instead of `localhost`.
+
+### Let an external AI client read your data (MCP)
+*Settings* → **2. MCP server** → enable it (off by default) and generate an access token. The app then serves the
+MCP endpoint `http://localhost:8080/mcp` (streamable HTTP, JSON). Example for Claude Code:
+```sh
+claude mcp add --transport http finanzen http://localhost:8080/mcp --header "Authorization: Bearer <token>"
+```
+Tools (all read-only): `net_worth_summary`, `holdings`, `net_worth_history`, `recent_changes`, `budget_plan`,
+`budget_scenarios`, `retirement_projection`, `withdrawal_check`, `safe_loan`. Without a token anyone who can reach
+the port can read your data – always set one.
 
 ## 4. Prices
 Instruments with a Yahoo symbol get their close at **22:15** (server time zone), converted to EUR and

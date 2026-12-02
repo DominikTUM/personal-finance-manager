@@ -31,6 +31,7 @@ Löschvermerk. Jede Änderung gehört zu einem *Batch* (Check-in, Korrektur, Kau
 | **Entnahme (Withdrawal)** | „Wenn ich mit X in Rente gehe: wie viel kann ich ausgeben und wie lange reicht es?“ Strategien: fester Betrag, Leitplanken, fester Prozentsatz. |
 | **Kredit (Credit)** | Maximal sicherer Kredit gegen ein Wertpapierdepot (Stil Scalable Credit) auf Basis von Volatilität, Korrelation und Beleihungsabschlägen, mit Crash-Tests. |
 | **Kurse (Prices)** | Tägliche Yahoo-Finance-Kurse, Symbolzuordnung und Plausibilitätsprüfung. |
+| **Assistent / Einstellungen (Assistant / Settings)** | Mit deinem eigenen LLM über deine Daten chatten; Modell und MCP-Server einrichten. |
 
 ## 3. Häufige Aufgaben
 
@@ -54,6 +55,25 @@ Audit-Trail; eine Zeitreise mit früherem *Wissensstand* zeigt die Bücher, wie 
 ### Sicheren Kredit abschätzen
 Kredit: Konfidenzniveau, Haltedauer und Beleihungsannahmen anpassen. Das Ergebnis ist ein Maximalkredit, der den
 modellierten Schock übersteht; vergleiche ihn mit den Crash-Tests, bevor du etwas leihst.
+
+### Assistent fragen / eigenes LLM anbinden
+*Einstellungen* → **1. Sprachmodell**: Vorlage wählen (OpenAI, Anthropic, Ollama, LM Studio, OpenRouter) oder
+eine beliebige OpenAI-kompatible Basis-URL, einen Modellnamen und ggf. einen API-Schlüssel eintragen (nur in
+deiner Datenbank gespeichert, nie wieder angezeigt, nie im Audit-Log). *Verbindung testen* prüft es. Danach unter
+**Assistent** fragen, z. B. „Wie hat sich mein Vermögen dieses Jahr entwickelt?“. Das Modell liest deine Daten über
+lesende Werkzeuge und kann nichts ändern. Deine Fragen und die abgerufenen Zahlen gehen an den eingestellten
+Anbieter – nimm ein lokales Modell (Ollama, LM Studio), wenn sie den Rechner nicht verlassen sollen. In Docker
+`host.docker.internal` statt `localhost` verwenden.
+
+### Externen KI-Client auf deine Daten lassen (MCP)
+*Einstellungen* → **2. MCP-Server** → aktivieren (standardmäßig aus) und Zugriffstoken erzeugen. Die App stellt
+dann den MCP-Endpunkt `http://localhost:8080/mcp` bereit (Streamable HTTP, JSON). Beispiel für Claude Code:
+```sh
+claude mcp add --transport http finanzen http://localhost:8080/mcp --header "Authorization: Bearer <token>"
+```
+Werkzeuge (alle nur lesend): `net_worth_summary`, `holdings`, `net_worth_history`, `recent_changes`, `budget_plan`,
+`budget_scenarios`, `retirement_projection`, `withdrawal_check`, `safe_loan`. Ohne Token kann jeder, der den Port
+erreicht, deine Daten lesen – setze immer einen.
 
 ## 4. Kurse
 Wertpapiere mit Yahoo-Symbol bekommen ihren Schlusskurs um **22:15 Uhr** (Server-Zeitzone), in EUR umgerechnet
