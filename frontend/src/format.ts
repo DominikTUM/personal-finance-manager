@@ -67,6 +67,11 @@ export function parseNum(s: string | null | undefined): number {
   if (x.includes(",")) return Number(/^-?\d{1,3}(,\d{3})+$/.test(x) ? x.replace(/,/g, "") : x.replace(",", "."));
   return Number(x);
 }
+/** Whole-number fields (euro amounts, balances): the thousands separator of the language may be typed ("100.000" / "100,000"). */
+export const parseGrouped = (s: string | null | undefined) =>
+  s === null || s === undefined ? NaN : getLang() === "de"
+    ? Number(String(s).trim().replace(/[\s€]/g, "").replace(/\./g, "").replace(",", "."))
+    : parseNum(s);
 /** A number as text for an input field (no thousands separators, decimal separator of the language). */
 export const numText = (v: number, maxDigits = 6) =>
   v.toLocaleString(locale(), { maximumFractionDigits: maxDigits, useGrouping: false });

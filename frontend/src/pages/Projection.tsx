@@ -5,7 +5,7 @@ import { get, Json, send } from "../api";
 import { FanChart, Legend } from "../components/charts";
 import LifeEvents from "../components/LifeEvents";
 import PensionCard from "../components/PensionCard";
-import { fmtEur, fmtPct, numText, parseNum } from "../format";
+import { fmtEur, fmtPct, numText, parseGrouped, parseNum } from "../format";
 import { locale, t, tData } from "../i18n";
 
 const pctIn = (v: number | null | undefined) => (v === null || v === undefined ? "" : numText(+(v * 100).toFixed(2)));
@@ -292,7 +292,7 @@ function FireConsumption({ scenarioId, value, effective, planValue }: { scenario
         onBlur={() => {
           if (d === null) return;
           const txt = d.trim();
-          const n = parseNum(txt);
+          const n = parseGrouped(txt);
           if (txt === "" || Number.isFinite(n)) save.mutate(txt === "" ? null : n);
           setD(null);
         }} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} /> €

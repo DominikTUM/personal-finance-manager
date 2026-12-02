@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { fxRate, get, Json, send } from "../api";
-import { CURRENCIES, amountText, fmtDate, fmtEur, fmtMoney, fmtNum, fmtPct, numText, parseAmount as parseIdr, parseNum } from "../format";
-import { getLang, t } from "../i18n";
+import { CURRENCIES, amountText, fmtDate, fmtEur, fmtMoney, fmtNum, fmtPct, numText, parseAmount as parseIdr, parseGrouped } from "../format";
+import { t } from "../i18n";
 
 // fx_rate: rate stored with the event; kept on edits as long as amount and currency stay the same
 type Draft = { id?: number; name: string; event_date: string; amount: string; currency: string; fx_rate?: number | null; monthly: boolean; duration_months: string; probability: string; active: boolean; notes: string };
@@ -19,7 +19,7 @@ const PRESETS: [string, Partial<Draft>][] = [
 ];
 
 // event amounts are whole euros: in German, dots are thousands separators ("100.000"); in English "100,000" works via parseNum
-const num = (s: string) => (getLang() === "de" ? Number(String(s).replace(/\./g, "").replace(",", ".")) : parseNum(s));
+const num = (s: string) => parseGrouped(s);
 const parseAmount = (s: string, cur: string) => (cur === "IDR" ? parseIdr(s, cur) : num(s));
 
 /** Planned one-off or recurring cash flows used by the Monte Carlo and withdrawal calculators. */

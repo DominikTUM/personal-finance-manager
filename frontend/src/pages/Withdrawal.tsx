@@ -5,8 +5,8 @@ import { get, Json } from "../api";
 import { AgeBandChart } from "../components/charts";
 import LifeEvents from "../components/LifeEvents";
 import PensionCard from "../components/PensionCard";
-import { fmtCompact, fmtEur, fmtPct, parseNum } from "../format";
-import { getLang, locale, t, tData } from "../i18n";
+import { fmtCompact, fmtEur, fmtPct, parseGrouped } from "../format";
+import { locale, t, tData } from "../i18n";
 
 type Mode = "p50" | "p25" | "now" | "custom";
 const STRATEGIES: [string, string, string][] = [
@@ -23,7 +23,7 @@ function niceTicks(max: number) {
 }
 
 // the field shows grouped integers: strip the grouping separator of the current language, then parse
-const parse = (s: string) => parseNum(getLang() === "de" ? s.replace(/\./g, "") : s.replace(/,/g, ""));
+const parse = (s: string) => parseGrouped(s);
 
 function NumInput({ value, onCommit, width = 120 }: { value: number; onCommit: (v: number) => void; width?: number }) {
   const [d, setD] = useState<string | null>(null);
