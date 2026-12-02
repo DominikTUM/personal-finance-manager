@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { fxRate, get, Json, send } from "../api";
 import { Legend, Series, TimeChart } from "../components/charts";
-import { amountText, CURRENCIES, fmtDate, fmtEur, fmtMoney, fmtPct, isoToday, KIND_LABELS, parseAmount } from "../format";
+import { amountText, CURRENCIES, fmtDate, fmtEur, fmtMoney, fmtNum, fmtPct, isoToday, KIND_LABELS, parseAmount } from "../format";
+import { t, tData } from "../i18n";
 import { useTT, useTTParams } from "../timetravel";
 
 const KINDS = ["income", "fixed", "variable", "reserve", "saving"];
+// labels are German source texts, translated at render time
 const HIST_SERIES: Series[] = [
   { key: "income", label: "Einnahmen", color: "var(--series-1)", step: true },
   { key: "consumption", label: "Konsum", color: "var(--series-2)", step: true },
@@ -42,6 +44,7 @@ export default function Budget() {
   const sc = scenarios.find((s) => s.id === scenario);
   const parent = sc?.parent_id ? scenarios.find((s) => s.id === sc.parent_id) : null;
   const d = plan.data;
+  const histSeries = HIST_SERIES.map((s) => ({ ...s, label: t(s.label) }));
   const lineCur = (ln: Json): string => curs[ln.line_id] ?? ln.orig_currency ?? "EUR";
   /** The line's amount expressed in currency `cur` (stored original if it matches, else converted). */
   const amountIn = (ln: Json, cur: string): number | null => {
@@ -72,42 +75,42 @@ export default function Budget() {
       <div className="page-head">
         <div>
           <h1>Budget</h1>
-          <p>Monatlicher Plan · Szenarien speichern nur ihre Abweichungen vom Basisplan.</p>
+          <p>{t("Monatlicher Plan · Szenarien speichern nur ihre Abweichungen vom Basisplan.")}</p>
         </div>
         <div className="row">
           <div className="seg">
-            {scenarios.map((s) => <button key={s.id} className={s.id === scenario ? "on" : ""} onClick={() => setSid(s.id)}>{s.name}</button>)}
+            {scenarios.map((s) => <button key={s.id} className={s.id === scenario ? "on" : ""} onClick={() => setSid(s.id)}>{tData(s.name)}</button>)}
           </div>
           {newScenario === null
-            ? <button onClick={() => setNewScenario("")}>+ Szenario</button>
-            : <><input autoFocus placeholder="Name" value={newScenario} onChange={(e) => setNewScenario(e.target.value)} />
-              <button className="primary" disabled={!newScenario} onClick={() => createScenario.mutate(newScenario)}>Anlegen</button></>}
+            ? <button onClick={() => setNewScenario("")}>{t("+ Szenario")}</button>
+            : <><input autoFocus placeholder={t("Name")} value={newScenario} onChange={(e) => setNewScenario(e.target.value)} />
+              <button className="primary" disabled={!newScenario} onClick={() => createScenario.mutate(newScenario)}>{t("Anlegen")}</button></>}
         </div>
       </div>
 
       {sc && (sc.description || parent) && (
         <div className="notice" style={{ marginBottom: 16 }}>
-          {sc.description}{parent && <> · basiert auf <strong>{parent.name}</strong>; übernommene Zeilen sind grau, eigene Werte überschreiben.</>}
+          {tData(sc.description)}{parent && <> · {t("basiert auf")} <strong>{tData(parent.name)}</strong>{t("; übernommene Zeilen sind grau, eigene Werte überschreiben.")}</>}
         </div>
       )}
 
       <div className="grid g4" style={{ marginBottom: 16 }}>
-        <div className="card stat"><div className="label">Einnahmen netto</div><div className="value">{fmtEur(d?.income)}</div></div>
-        <div className="card stat"><div className="label">Konsum</div><div className="value">{fmtEur(d?.consumption)}</div>
-          <div className="sub">fix {fmtEur(d?.totals.fixed)} · variabel {fmtEur(d?.totals.variable)}</div></div>
-        <div className="card stat"><div className="label">Sparen & Investieren</div><div className="value">{fmtEur(d?.saving)}</div>
-          <div className="sub">Sparquote {fmtPct(d?.savings_rate)}</div></div>
-        <div className="card stat"><div className="label">Free Cashflow</div>
+        <div className="card stat"><div className="label">{t("Einnahmen netto")}</div><div className="value">{fmtEur(d?.income)}</div></div>
+        <div className="card stat"><div className="label">{t("Konsum")}</div><div className="value">{fmtEur(d?.consumption)}</div>
+          <div className="sub">{t("fix {fixed} · variabel {variable}", { fixed: fmtEur(d?.totals.fixed), variable: fmtEur(d?.totals.variable) })}</div></div>
+        <div className="card stat"><div className="label">{t("Sparen & Investieren")}</div><div className="value">{fmtEur(d?.saving)}</div>
+          <div className="sub">{t("Sparquote {pct}", { pct: fmtPct(d?.savings_rate) })}</div></div>
+        <div className="card stat"><div className="label">{t("Free Cashflow")}</div>
           <div className={"value " + ((d?.free_cashflow ?? 0) < 0 ? "neg" : "")}>{fmtEur(d?.free_cashflow)}</div>
-          <div className="sub">Sparquote inkl. Rest {fmtPct(d?.savings_rate_incl_free)}</div></div>
+          <div className="sub">{t("Sparquote inkl. Rest {pct}", { pct: fmtPct(d?.savings_rate_incl_free) })}</div></div>
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
-          <label className="field">Änderungen gültig ab<input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} /></label>
+          <label className="field">{t("Änderungen gültig ab")}<input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} /></label>
           <div className="row">
-            {!isLive && <span className="small muted">Angezeigt: Plan am {fmtDate(asOf)}</span>}
-            <label className="check"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Inaktive Zeilen zeigen</label>
+            {!isLive && <span className="small muted">{t("Angezeigt: Plan am {date}", { date: fmtDate(asOf) })}</span>}
+            <label className="check"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> {t("Inaktive Zeilen zeigen")}</label>
           </div>
         </div>
       </div>
@@ -125,22 +128,22 @@ export default function Budget() {
                     <tr key={ln.line_id} className={ln.active ? "" : "excluded"}>
                       <td style={{ color: ln.inherited ? "var(--text-2)" : undefined }}>
                         {ln.name}
-                        {!ln.active && <span className="pill" style={{ marginLeft: 6 }}>inaktiv</span>}
+                        {!ln.active && <span className="pill" style={{ marginLeft: 6 }}>{t("inaktiv")}</span>}
                         {ln.note && <div className="small muted">{ln.note}</div>}
                         {ln.orig_currency && (
                           <div className="small muted">
-                            {fmtMoney(ln.orig_amount, ln.orig_currency)} · Kurs {Math.round(ln.fx_rate).toLocaleString("de-DE")} {ln.orig_currency}/€
+                            {t("{amount} · Kurs {rate} {cur}/€", { amount: fmtMoney(ln.orig_amount, ln.orig_currency), rate: fmtNum(Math.round(ln.fx_rate)), cur: ln.orig_currency })}
                             {!ln.inherited && ln.orig_currency === "IDR" && idr.data && Math.abs(idr.data.per_eur / ln.fx_rate - 1) > 0.005 && (
                               <button className="ghost small" style={{ marginLeft: 6 }}
-                                title={`Mit aktuellem Kurs (${Math.round(idr.data.per_eur).toLocaleString("de-DE")}) neu umrechnen, gültig ab dem gewählten Datum`}
+                                title={t("Mit aktuellem Kurs ({rate}) neu umrechnen, gültig ab dem gewählten Datum", { rate: fmtNum(Math.round(idr.data.per_eur)) })}
                                 onClick={() => setValue.mutate({ line_id: ln.line_id, monthly_amount: ln.orig_amount, currency: ln.orig_currency, active: ln.active })}>
-                                ↻ aktueller Kurs
+                                {t("↻ aktueller Kurs")}
                               </button>
                             )}
                           </div>
                         )}
                       </td>
-                      <td className="small muted" title="gültig seit">{fmtDate(ln.since)}</td>
+                      <td className="small muted" title={t("gültig seit")}>{fmtDate(ln.since)}</td>
                       <td className="num" style={{ whiteSpace: "nowrap" }}>
                         {(() => {
                           const cur = lineCur(ln);
@@ -151,8 +154,8 @@ export default function Budget() {
                                 value={drafts[ln.line_id] ?? (a === null ? "" : amountText(a, cur))}
                                 onChange={(e) => setDrafts({ ...drafts, [ln.line_id]: e.target.value })}
                                 onBlur={() => commit(ln)} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                                aria-label={`Betrag ${ln.name}`} />
-                              <select className="cur-sel" value={cur} aria-label={`Währung ${ln.name}`}
+                                aria-label={t("Betrag {name}", { name: ln.name })} />
+                              <select className="cur-sel" value={cur} aria-label={t("Währung {name}", { name: ln.name })}
                                 onChange={(e) => { setCurs({ ...curs, [ln.line_id]: e.target.value }); setDrafts((s) => { const n = { ...s }; delete n[ln.line_id]; return n; }); }}>
                                 {CURRENCIES.map((c) => <option key={c} value={c}>{c === "EUR" ? "€" : c}</option>)}
                               </select>
@@ -162,7 +165,7 @@ export default function Budget() {
                         })()}
                       </td>
                       <td className="num">
-                        <button className="ghost small" title={ln.active ? "Deaktivieren" : "Aktivieren"}
+                        <button className="ghost small" title={ln.active ? t("Deaktivieren") : t("Aktivieren")}
                           onClick={() => setValue.mutate({ line_id: ln.line_id, ...keepFx(ln), active: !ln.active })}>
                           {ln.active ? "×" : "↺"}
                         </button>
@@ -173,9 +176,9 @@ export default function Budget() {
               </table>
               {newLine?.kind === k ? (
                 <div className="row" style={{ marginTop: 10 }}>
-                  <input autoFocus placeholder="Bezeichnung" value={newLine.name} onChange={(e) => setNewLine({ ...newLine, name: e.target.value })} />
-                  <input className="num-in" placeholder={`${newLine.currency === "EUR" ? "€" : newLine.currency} / Monat`} value={newLine.amount} onChange={(e) => setNewLine({ ...newLine, amount: e.target.value })} />
-                  <select className="cur-sel" value={newLine.currency} aria-label="Währung" onChange={(e) => setNewLine({ ...newLine, currency: e.target.value })}>
+                  <input autoFocus placeholder={t("Bezeichnung")} value={newLine.name} onChange={(e) => setNewLine({ ...newLine, name: e.target.value })} />
+                  <input className="num-in" placeholder={t("{cur} / Monat", { cur: newLine.currency === "EUR" ? "€" : newLine.currency })} value={newLine.amount} onChange={(e) => setNewLine({ ...newLine, amount: e.target.value })} />
+                  <select className="cur-sel" value={newLine.currency} aria-label={t("Währung")} onChange={(e) => setNewLine({ ...newLine, currency: e.target.value })}>
                     {CURRENCIES.map((c) => <option key={c} value={c}>{c === "EUR" ? "€" : c}</option>)}
                   </select>
                   {newLine.currency !== "EUR" && rateOf(newLine.currency) && parseAmount(newLine.amount, newLine.currency) > 0 &&
@@ -183,10 +186,10 @@ export default function Budget() {
                   <button className="primary" disabled={!newLine.name} onClick={() => {
                     setValue.mutate({ name: newLine.name, kind: k, monthly_amount: parseAmount(newLine.amount, newLine.currency) || 0, currency: newLine.currency, active: true });
                     setNewLine(null);
-                  }}>Hinzufügen</button>
-                  <button className="ghost" onClick={() => setNewLine(null)}>Abbrechen</button>
+                  }}>{t("Hinzufügen")}</button>
+                  <button className="ghost" onClick={() => setNewLine(null)}>{t("Abbrechen")}</button>
                 </div>
-              ) : <button className="ghost" style={{ marginTop: 8 }} onClick={() => setNewLine({ kind: k, name: "", amount: "", currency: "EUR" })}>+ Zeile</button>}
+              ) : <button className="ghost" style={{ marginTop: 8 }} onClick={() => setNewLine({ kind: k, name: "", amount: "", currency: "EUR" })}>{t("+ Zeile")}</button>}
             </div>
           );
         })}
@@ -194,13 +197,13 @@ export default function Budget() {
 
       <div className="grid g2">
         <div className="card table-wrap">
-          <h2>Szenarien im Vergleich</h2>
+          <h2>{t("Szenarien im Vergleich")}</h2>
           <table>
-            <thead><tr><th>Szenario</th><th className="num">Einnahmen</th><th className="num">Konsum</th><th className="num">Sparen</th><th className="num">Rest</th><th className="num">Quote</th></tr></thead>
+            <thead><tr><th>{t("Szenario")}</th><th className="num">{t("Einnahmen")}</th><th className="num">{t("Konsum")}</th><th className="num">{t("Sparen")}</th><th className="num">{t("Rest")}</th><th className="num">{t("Quote")}</th></tr></thead>
             <tbody>
               {(compare.data ?? []).map((c: Json) => (
                 <tr key={c.scenario.id} className="clickable" onClick={() => setSid(c.scenario.id)} style={{ fontWeight: c.scenario.id === scenario ? 600 : undefined }}>
-                  <td>{c.scenario.name}</td><td className="num">{fmtEur(c.income)}</td><td className="num">{fmtEur(c.consumption)}</td>
+                  <td>{tData(c.scenario.name)}</td><td className="num">{fmtEur(c.income)}</td><td className="num">{fmtEur(c.consumption)}</td>
                   <td className="num">{fmtEur(c.saving)}</td><td className={"num " + (c.free_cashflow < 0 ? "neg" : "")}>{fmtEur(c.free_cashflow)}</td>
                   <td className="num">{fmtPct(c.savings_rate)}</td>
                 </tr>
@@ -209,8 +212,8 @@ export default function Budget() {
           </table>
         </div>
         <div className="card">
-          <div className="card-head"><h2>Plan-Historie {sc?.name}</h2><Legend series={HIST_SERIES} /></div>
-          <TimeChart data={(hist.data ?? []).map((h: Json) => ({ ...h }))} series={HIST_SERIES} height={240} />
+          <div className="card-head"><h2>{t("Plan-Historie {name}", { name: tData(sc?.name) })}</h2><Legend series={histSeries} /></div>
+          <TimeChart data={(hist.data ?? []).map((h: Json) => ({ ...h }))} series={histSeries} height={240} />
         </div>
       </div>
     </>
