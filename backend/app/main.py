@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import credit, events as life_events, fx, montecarlo, pension, prices, tracking, withdrawal
+from . import assistant, credit, events as life_events, fx, montecarlo, pension, prices, tracking, withdrawal
 from .db import conn, init_schema
 from .ledger import CATEGORY_LABELS, Ledger, dec, to_date, to_ts
 from .plan import KIND_LABELS, KINDS, Plan
@@ -1066,6 +1066,7 @@ def put_setting(key: str, s: SettingIn):
     return {"ok": True}
 
 
+app.include_router(assistant.router)  # LLM chat + MCP server
 app.include_router(tracking.router)    # expense tracking (/api/tx/...)
 
 

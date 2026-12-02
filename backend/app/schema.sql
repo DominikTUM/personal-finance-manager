@@ -275,3 +275,10 @@ DROP TRIGGER IF EXISTS tx_categories_audit ON tx_categories;
 CREATE TRIGGER tx_categories_audit AFTER INSERT OR UPDATE OR DELETE ON tx_categories FOR EACH ROW EXECUTE FUNCTION audit_trigger();
 DROP TRIGGER IF EXISTS transactions_audit ON transactions;
 CREATE TRIGGER transactions_audit AFTER INSERT OR UPDATE OR DELETE ON transactions FOR EACH ROW EXECUTE FUNCTION audit_trigger();
+
+-- Assistant (chat + MCP) configuration. Kept out of `settings` on purpose: it holds an API key,
+-- which must not be copied into audit_log or returned by /api/meta.
+CREATE TABLE IF NOT EXISTS assistant_config (
+    key   text PRIMARY KEY,
+    value jsonb NOT NULL
+);

@@ -2,84 +2,157 @@
 
 [Deutsch](guide.de.md) · **English**
 
-The UI can be switched between English and German with the **DE / EN** toggle at the bottom of the sidebar.
-Page names below are given as *English (German)*.
+> The screenshots use made-up demo data. The UI language can be switched with the **DE / EN** toggle at the bottom of the sidebar. Page names are given as *English (German)*.
 
-## 1. Basics
+## Contents
 
-**Time bar (top).** *As of (Stand)* chooses the day you are looking at; every page follows it. *Knowledge as of
-(Wissensstand)* additionally hides everything recorded after that moment. The arrows jump between snapshots.
-Click a point on the net-worth chart to travel to that day.
+1. [1. First steps](#1-first-steps)
+2. [2. The pages](#2-the-pages)
+3. [3. Everyday tasks](#3-everyday-tasks)
+4. [4. Assistant and MCP](#4-assistant-and-mcp)
+5. [5. Prices](#5-prices)
+6. [6. Operations and security](#6-operations-and-security)
+7. [7. Development](#7-development)
+8. [8. Disclaimer](#8-disclaimer)
 
-**Append-only data.** Nothing is overwritten. Editing a value adds a new row; deleting adds a tombstone. Every
-change belongs to a *batch* (check-in, correction, trade, plan) and is listed under *Changes*.
+## 1. First steps
 
-**Number input.** Use the separators of the active language: `1.234,56` in German, `1,234.56` in English.
+![Overview](img/en-overview.png)
 
-## 2. Pages
+**Time bar (top).** Everything you see belongs to one day.
+* *As of (Stand)* picks that day; all pages follow it.
+* *Knowledge as of (Wissensstand)* additionally hides everything that was recorded after that moment – "what did my books say back then?".
+* The arrows jump between snapshots; clicking a point on the net-worth chart travels to that day.
 
-| Page | What it is for |
-|---|---|
-| **Overview (Übersicht)** | Net worth, assets vs. debts, savings rate, net-worth history, allocation, liquidity, latest changes. *Update values* starts a check-in. |
-| **Assets (Vermögen)** | All positions as of the chosen day. Add accounts, funds, ETFs, debts. Open one for its history, settings and **Buy / Sell**. |
-| **Check-in** | Monthly routine: enter changed balances and quantities in one go, then save as one batch. |
-| **Expenses (Ausgaben)** | Actual income and expenses per month; "invested" counts as saving, special expenses are kept apart from running costs. Includes a cash-flow Sankey. |
-| **Budget** | Monthly plan. Scenarios store only their differences to the base plan. |
-| **Changes (Änderungen)** | Audit trail of every batch: what changed, old vs. new values. |
-| **Projection (Projektion)** | Monte Carlo simulation of your portfolio incl. savings rate, pensions and life events. |
-| **Withdrawal (Entnahme)** | "If I retire at age X: how much can I spend and how long does it last?" Fixed amount, guardrails or fixed percentage strategies. |
-| **Credit (Kredit)** | Maximum safe loan against a securities depot (Scalable Credit style), based on volatility, correlation and haircut assumptions, with crash tests. |
-| **Prices (Kurse)** | Daily Yahoo Finance prices, symbol mapping and the plausibility check. |
+**Nothing is overwritten.** Editing a value adds a new row, deleting adds a tombstone. Every change belongs to a *batch* (check-in, correction, trade, plan) and is listed under *Changes*.
 
-## 3. Common tasks
+> [!TIP]
+> Number input follows the UI language: `1.234,56` in German, `1,234.56` in English.
+
+**Your first five minutes**
+1. *Assets* → add your accounts, funds/ETFs and debts with today's values.
+2. *Budget* → enter the monthly plan (income, fixed costs, saving).
+3. *Projection* → see how your portfolio could develop.
+
+## 2. The pages
+
+### Overview (Übersicht)
+![Overview](img/en-overview.png)
+Net worth with 30-day / year-to-date / 1-year change, assets vs. debts, savings rate, the net-worth history, allocation, liquidity and the latest changes. **Update values** starts a check-in.
+
+### Assets (Vermögen)
+![Assets](img/en-assets.png)
+All positions on the chosen day, grouped by category. Add accounts, funds/ETFs and debts here.
+
+### A position
+![Position](img/en-asset.png)
+Value, quantity and price, the value history and the full **audit trail** of the position – every entry with its valid date and recording time. Corrections appear as new rows; the replaced row is struck through.
+
+### Check-in
+![Check-in](img/en-checkin.png)
+The monthly routine: enter changed balances (and quantities only if you bought or sold) for many positions at once. They are saved as one batch.
+
+### Expenses (Ausgaben)
+![Expenses](img/en-expenses.png)
+Actual income and expenses per month. "Invested" counts as saving; special expenses are kept apart from running costs. Includes a cash-flow Sankey.
+
+### Budget
+![Budget](img/en-budget.png)
+The monthly plan. **Scenarios** store only their differences to the base plan (e.g. "new job", "with a child").
+
+### Changes (Änderungen)
+![Changes](img/en-changes.png)
+The audit trail of every batch – what changed, old vs. new values, when it was recorded.
+
+### Projection (Projektion)
+![Projection](img/en-projection.png)
+Monte Carlo simulation of your portfolio including savings rate, pensions and **life events** (inheritance, house, child …). The bands show the spread of possible outcomes, not a forecast.
+
+### Withdrawal (Entnahme)
+![Withdrawal](img/en-withdrawal.png)
+"If I retire at age X – how much can I spend and how long does it last?" Choose a strategy (fixed amount, guardrails, fixed percentage) and read off the success rate and safe spending.
+
+### Credit (Kredit)
+![Credit](img/en-credit.png)
+The maximum safe securities-backed loan against a depot (Scalable Credit style), derived from volatility, correlation and haircut assumptions, with crash tests and sensitivity tables.
+
+### Prices (Kurse)
+![Prices](img/en-prices.png)
+Daily prices from Yahoo Finance, symbol mapping and the plausibility check (see [Prices](#5-prices)).
+
+## 3. Everyday tasks
 
 ### Record a purchase or sale
-Assets → open the position → **Buy / Sell (Kauf / Verkauf)** → choose *buy*, *sell* or *set holding*, enter
-quantity and date. You cannot sell more than you hold, record a trade in the future, or add a trade dated before
-a later entry. The change shows up in the position's history and under *Changes*.
+![Buy / Sell](img/en-trade.png)
+*Assets* → open the position → **Buy / Sell (Kauf / Verkauf)** → choose *Buy*, *Sell* or *Set holding*, enter quantity, date and optionally the price. A preview shows the quantity change before you save.
+
+> [!NOTE]
+> You cannot sell more than you hold, record a trade in the future, or add a trade dated before a later entry. The trade appears in the position's history and under *Changes*.
 
 ### Monthly check-in
-Check-in → update balances (and quantities only if you traded) → Save. Prices arrive automatically.
+*Check-in* → update balances (quantities only after trades) → *Save*. Prices arrive automatically.
 
 ### Correct a mistake
-Open the position, correct or delete the wrong observation. The original stays in the history and in the audit
-trail; time travel to an earlier *Knowledge as of* shows the books as they were.
+Open the position, then **Correct** or **Remove** the wrong entry. The original stays in the history; time-travel to an earlier *Knowledge as of* shows the books as they were.
 
 ### Plan the future
-1. *Budget*: set the base plan; create scenarios for deviations (e.g. new job).
-2. *Projection*: choose scenario, retirement age, returns and risk; add *life events* (inheritance, house, child).
-3. *Withdrawal*: pick a strategy and check the success rate at your planned spending.
+1. *Budget*: base plan, plus scenarios for deviations.
+2. *Projection*: scenario, retirement age, returns, risk – and *life events*.
+3. *Withdrawal*: strategy, then check the success rate at your planned spending.
 
 ### Estimate a safe loan
-Credit: adjust confidence level, holding period and haircut assumptions. The result is a maximum loan that
-survives the modelled shock; compare it with the crash tests before borrowing anything.
+*Credit*: adjust confidence level, holding period and haircut assumptions. The result is the largest loan that survives the modelled shock – compare it with the crash tests before borrowing anything.
 
-## 4. Prices
-Instruments with a Yahoo symbol get their close at **22:15** (server time zone), converted to EUR and
-split-adjusted. If a fetched price differs by more than 15 % from your own recorded price, the symbol is not
-used until you correct or accept it. Only the symbol is sent to Yahoo. *Fetch now* on the Prices page triggers a
-fetch manually.
+## 4. Assistant and MCP
 
-## 5. Operations
-* **Start/stop, backups, restore:** see the [README](../README.md).
-* **Data location:** Docker volume `pgdata`; daily dumps in `./backups`.
-* **Security:** the port is bound to `127.0.0.1`. There is no login – do not expose it to the internet without a
-  reverse proxy that adds authentication.
-* **Time zone:** `TZ` in `docker-compose.yml` (default Europe/Berlin) determines the 22:15 job.
+### Chat with your own LLM
+![Assistant](img/en-assistant.png)
+Open **Assistant** and ask, e.g. *"How has my net worth developed over the last year?"*. The model reads your data through **read-only tools** (the chips under the answer show which ones it used); it cannot change anything.
 
-## 6. Development
+> [!IMPORTANT]
+> Your questions and the retrieved figures are sent to the provider you configure. Use a local model (Ollama, LM Studio) if the data must not leave your machine.
+
+### Connect a model
+![Settings](img/en-settings.png)
+*Settings* → **1. Language model**: pick a preset (OpenAI, Anthropic, Ollama, LM Studio, OpenRouter) or enter any OpenAI-compatible base URL, a model name and – if needed – an API key. The key is stored only in your database, never shown again and never written to the audit log. **Test connection** checks the setup.
+
+> [!TIP]
+> If the app runs in Docker and the model on your computer, use `host.docker.internal` instead of `localhost` in the base URL.
+
+### Let an external AI client read your data (MCP)
+*Settings* → **2. MCP server** → enable it (off by default) and generate an access token. The app then serves an MCP endpoint at `http://localhost:8080/mcp` (streamable HTTP, JSON). For Claude Code:
 ```sh
-# backend (needs Postgres, DATABASE_URL=postgresql://user:pw@host/db)
+claude mcp add --transport http finanzen http://localhost:8080/mcp --header "Authorization: Bearer <token>"
+```
+Tools (all read-only): `net_worth_summary`, `holdings`, `net_worth_history`, `recent_changes`, `budget_plan`, `budget_scenarios`, `retirement_projection`, `withdrawal_check`, `safe_loan`.
+
+> [!WARNING]
+> Without a token, anyone who can reach the port can read your data. Always set one.
+
+## 5. Prices
+
+Instruments with a Yahoo symbol get their close at **22:15** (server time zone), converted to EUR and split-adjusted. If a fetched price differs by more than 15 % from your own recorded price, the symbol is not used until you correct or accept it. Only the ticker symbol is sent to Yahoo. *Fetch now* on the Prices page triggers a fetch manually.
+
+## 6. Operations and security
+
+* **Start / stop, backups, restore:** see the [README](../README.md#start--stop).
+* **Data location:** Docker volume `pgdata`; daily dumps in `./backups` (60 days).
+* **No login.** The port is bound to `127.0.0.1`. Do not expose it to the internet without a reverse proxy that adds authentication.
+* **Time zone:** `TZ` in `docker-compose.yml` (default Europe/Berlin) decides when the 22:15 price job runs.
+
+## 7. Development
+
+```sh
+# backend (needs Postgres; DATABASE_URL=postgresql://user:pw@host/db)
 cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
 # frontend
 cd frontend && npm install && npm run dev      # Vite dev server
-npm run check:i18n                              # missing/unused translations
+npm run check:i18n                              # missing / unused translations
 ```
 The API is plain FastAPI; interactive docs at `/docs` while the backend runs.
 
-**Adding a language string.** Write the German text in code through `t("…")`; add the English translation in
-`frontend/src/locales/en/*.ts` (German text is the key). Missing keys fall back to German. Dynamic values use
-`{name}` placeholders: `t("Hallo {name}", { name })`.
+**Adding UI text.** Write the German text in code through `t("…")` and add the English translation in `frontend/src/locales/en/*.ts` (the German text is the key; missing keys fall back to German). Dynamic values use placeholders: `t("Hello {name}", { name })`.
 
-## 7. Disclaimer
+## 8. Disclaimer
+
 Not financial advice. Projections and loan limits are simplified models and can be wrong.
